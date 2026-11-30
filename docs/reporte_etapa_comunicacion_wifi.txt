@@ -169,7 +169,7 @@ El flujo de información es bidireccional: el ESP32 envía lecturas a la tabla
 aplicación inserta órdenes en esta última tabla y obtiene las lecturas
 recientes, ya sea por suscripción en tiempo real o por sondeo periódico.
 
-El intercambio detallado se presenta en el Apéndice A, Figura~\ref{fig:flujo}.
+El intercambio detallado se presenta en la Figura~\ref{fig:flujo}, después de los resultados.
 
 \begin{figure}[H]
   \centering
@@ -412,6 +412,46 @@ que se realizaron las pruebas descritas.
 \label{fig:resultado}
 \end{figure}
 
+El intercambio de información entre el ESP32, Supabase y la aplicación se
+resume en la Figura~\ref{fig:flujo}. El ESP32 publica la telemetría en
+\texttt{lecturas\_robot} y consulta órdenes en \texttt{comandos\_robot};
+Supabase actúa como intermediario, y la aplicación inserta comandos y lee las
+lecturas.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  caja/.style={rectangle, rounded corners, draw=#1!70!black, fill=#1!12,
+               minimum width=4.6cm, minimum height=1.2cm, align=center,
+               font=\normalsize},
+  flecha/.style={-{Latex[length=2mm]}, thick, #1!70!black},
+  etq/.style={font=\footnotesize, align=center, fill=white, inner sep=2pt}
+]
+
+% Tres cajas: izquierda, derecha, abajo
+\node[caja=teal]   (esp) at (0, 2) {ESP32\\Firmware y sensores};
+\node[caja=blue]   (sup) at (9, 2) {Supabase\\API REST y Realtime\\lecturas\_robot / comandos\_robot};
+\node[caja=orange] (app) at (4.5, -3.5) {App Android\\RMADG1};
+
+% ESP32 hacia Supabase (telemetria)
+\draw[flecha=teal] (esp.east) -- node[etq, above] {POST HTTPS, telemetría\\cada 1.2 s} (sup.west);
+
+% Supabase hacia App (lecturas)
+\draw[flecha=blue] (sup.south east) -- node[etq, right] {GET / Realtime, lecturas\\cada 1 s} (app.north east);
+
+% App hacia Supabase (comandos)
+\draw[flecha=orange] (app.north west) -- node[etq, left] {POST insert, comandos\\ini / alto} (sup.south west);
+
+% Supabase hacia ESP32 (ordenes)
+\draw[flecha=teal] (sup.south) -- ++(0, -1.1) -| node[etq, below, pos=0.72] {GET y PATCH, órdenes\\cada 1 s} (esp.south east);
+
+\node[font=\small\bfseries] at (4.5, 3.9) {Arquitectura de comunicación del sistema};
+
+\end{tikzpicture}
+\caption{Flujo de información entre ESP32, Supabase y la aplicación móvil.}
+\label{fig:flujo}
+\end{figure}
+
 %% ============================================================================
 %% CONCLUSIONES
 %% ============================================================================
@@ -500,51 +540,5 @@ investigación. A mi familia por su apoyo incondicional.
 \end{list}
 \end{sloppypar}
 }
-
-%% ============================================================================
-%% APENDICE A: DIAGRAMA DE FLUJO
-%% ============================================================================
-\appendix
-\section*{Apéndice A. Flujo de información entre los tres componentes}
-
-La Figura~\ref{fig:flujo} muestra cómo se reparte la información entre el
-ESP32, Supabase y la aplicación móvil. El ESP32 publica la telemetría en
-\texttt{lecturas\_robot} y consulta órdenes en \texttt{comandos\_robot};
-Supabase actúa como intermediario, y la aplicación inserta comandos y lee las
-lecturas.
-
-\begin{figure}[H]
-\centering
-\begin{tikzpicture}[
-  caja/.style={rectangle, rounded corners, draw=#1!70!black, fill=#1!12,
-               minimum width=4.6cm, minimum height=1.2cm, align=center,
-               font=\normalsize},
-  flecha/.style={-{Latex[length=2mm]}, thick, #1!70!black},
-  etq/.style={font=\footnotesize, align=center, fill=white, inner sep=2pt}
-]
-
-% Tres cajas: izquierda, derecha, abajo
-\node[caja=teal]   (esp) at (0, 2) {ESP32\\Firmware y sensores};
-\node[caja=blue]   (sup) at (9, 2) {Supabase\\API REST y Realtime\\lecturas\_robot / comandos\_robot};
-\node[caja=orange] (app) at (4.5, -3.5) {App Android\\RMADG1};
-
-% ESP32 hacia Supabase (telemetria)
-\draw[flecha=teal] (esp.east) -- node[etq, above] {POST HTTPS, telemetría\\cada 1.2 s} (sup.west);
-
-% Supabase hacia App (lecturas)
-\draw[flecha=blue] (sup.south east) -- node[etq, right] {GET / Realtime, lecturas\\cada 1 s} (app.north east);
-
-% App hacia Supabase (comandos)
-\draw[flecha=orange] (app.north west) -- node[etq, left] {POST insert, comandos\\ini / alto} (sup.south west);
-
-% Supabase hacia ESP32 (ordenes)
-\draw[flecha=teal] (sup.south) -- ++(0, -1.1) -| node[etq, below, pos=0.72] {GET y PATCH, órdenes\\cada 1 s} (esp.south east);
-
-\node[font=\small\bfseries] at (4.5, 3.9) {Arquitectura de comunicación del sistema};
-
-\end{tikzpicture}
-\caption{Flujo de información entre ESP32, Supabase y la aplicación móvil.}
-\label{fig:flujo}
-\end{figure}
 
 \end{document}
