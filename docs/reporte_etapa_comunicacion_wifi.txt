@@ -394,6 +394,24 @@ Estados del LED azul & Fijo, latido lento y parpadeo rápido \\ \bottomrule
 \caption{Indicadores de funcionamiento del sistema}
 \end{table}
 
+La Figura~\ref{fig:resultado} muestra el prototipo final del vehículo con el
+que se realizaron las pruebas descritas.
+
+\begin{figure}[H]
+\centering
+\IfFileExists{robot_final.png}{%
+  \includegraphics[width=0.75\textwidth]{robot_final.png}%
+}{%
+  \fbox{\parbox[t][7cm][c]{0.75\textwidth}{\centering
+    \textbf{Espacio reservado para la fotografía del robot}\\[4pt]
+    Subir a Overleaf el archivo \texttt{robot\_final.png} con una foto del
+    vehículo terminado (ESP32, L298N, sensores ultrasónicos y sensor MQ--2).
+  }}%
+}
+\caption{Prototipo del vehículo terrestre autónomo utilizado en las pruebas.}
+\label{fig:resultado}
+\end{figure}
+
 %% ============================================================================
 %% CONCLUSIONES
 %% ============================================================================
