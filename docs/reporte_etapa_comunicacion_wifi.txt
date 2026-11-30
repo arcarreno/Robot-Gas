@@ -513,8 +513,6 @@ ESP32, Supabase y la aplicación móvil. El ESP32 publica la telemetría en
 Supabase actúa como intermediario, y la aplicación inserta comandos y lee las
 lecturas.
 
-\newpage
-
 \begin{figure}[H]
 \centering
 \begin{tikzpicture}[
