@@ -502,42 +502,30 @@ lecturas.
 \begin{tikzpicture}[
   >=Latex,
   caja/.style={rectangle, rounded corners, draw=#1!70!black, fill=#1!12,
-               minimum width=4.2cm, minimum height=1.2cm, align=center,
+               minimum width=4.6cm, minimum height=1.2cm, align=center,
                font=\normalsize},
-  tabla/.style={rectangle, rounded corners, draw=blue!60, fill=blue!6,
-                minimum width=4.2cm, minimum height=0.9cm, align=center,
-                font=\small},
   flecha/.style={->, thick, #1!70!black},
-  etiqueta/.style={font=\footnotesize, align=center, fill=white, inner sep=2pt}
+  etq/.style={font=\footnotesize, align=center, fill=white, inner sep=2pt}
 ]
 
-% ---------- ESP32 (izquierda) ----------
-\node[caja=teal] (esp) at (0, 0) {ESP32\\Firmware + sensores};
+% Tres cajas: izquierda, derecha, abajo
+\node[caja=teal]   (esp) at (0, 2) {ESP32\\Firmware + sensores};
+\node[caja=blue]   (sup) at (9, 2) {Supabase\\API REST + Realtime\\lecturas\_robot / comandos\_robot};
+\node[caja=orange] (app) at (4.5, -3.5) {App Android\\RMADG1};
 
-% ---------- Supabase (derecha, arriba) ----------
-\node[tabla] (lect) at (9, 2.2) {lecturas\_robot};
-\node[tabla] (cmd)  at (9, -2.2) {comandos\_robot};
-\node[caja=blue, minimum height=3.2cm] (sup) at (9, 0) {Supabase\\API REST + Realtime};
+% ESP32 -> Supabase (telemetria, ida)
+\draw[flecha=teal] (esp.east) -- node[etq, above] {POST HTTPS $-$ telemetría\\$\sim$1.2 s} (sup.west);
 
-% ---------- App (abajo al centro) ----------
-\node[caja=orange] (app) at (4.5, -5.5) {App Android\\RMADG1};
+% Supabase -> App (lecturas, ida)
+\draw[flecha=blue] (sup.south east) -- node[etq, right] {GET / Realtime $-$ lecturas\\cada 1 s} (app.north east);
 
-% ---------- Telemetria: ESP32 -> lecturas_robot -> App ----------
-\draw[flecha=teal] (esp.east) -- ++(1.2, 0) |- node[etiqueta, pos=0.30, above]
-  {POST HTTPS\\$\sim$1.2 s} (lect.west);
+% App -> Supabase (comandos, ida)
+\draw[flecha=orange] (app.north west) -- node[etq, left] {POST insert $-$ comandos\\ini / alto} (sup.south west);
 
-\draw[flecha=blue] (lect.south) -- ++(0, -1.0) -| node[etiqueta, pos=0.62, right]
-  {GET / Realtime\\cada 1 s} (app.north east);
+% Supabase -> ESP32 (comandos, vuelta)
+\draw[flecha=teal] (sup.south) -- ++(0, -1.1) -| node[etq, below, pos=0.72] {GET + PATCH $-$ órdenes\\cada 1 s} (esp.south east);
 
-% ---------- Comandos: App -> comandos_robot -> ESP32 ----------
-\draw[flecha=orange] (app.west) -- ++(-1.2, 0) |- node[etiqueta, pos=0.30, left]
-  {POST insert\\ini / alto} (cmd.south);
-
-\draw[flecha=teal] (cmd.west) -- ++(-1.0, 0) |- node[etiqueta, pos=0.45, below]
-  {GET + PATCH\\cada 1 s} (esp.south east);
-
-% ---------- Titulo interno ----------
-\node[font=\small\bfseries] at (4.5, 3.4) {Arquitectura de comunicación del sistema};
+\node[font=\small\bfseries] at (4.5, 3.9) {Arquitectura de comunicación del sistema};
 
 \end{tikzpicture}
 \caption{Flujo de información entre ESP32, Supabase y la aplicación móvil.}
