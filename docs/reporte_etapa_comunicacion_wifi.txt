@@ -169,46 +169,7 @@ El flujo de información es bidireccional: el ESP32 envía lecturas a la tabla
 aplicación inserta órdenes en esta última tabla y obtiene las lecturas
 recientes, ya sea por suscripción en tiempo real o por sondeo periódico.
 
-La Figura~\ref{fig:flujo} resume este intercambio entre los tres componentes.
-El ESP32 publica la telemetría y consulta órdenes; Supabase actúa como
-intermediario con dos tablas; la aplicación envía comandos y lee las lecturas.
-
-\begin{figure}[H]
-\centering
-\resizebox{\textwidth}{!}{%
-\begin{tikzpicture}[
-  >=Latex,
-  caja/.style={rectangle, rounded corners, draw=#1!70!black, fill=#1!12,
-               minimum width=3.4cm, minimum height=1.1cm, align=center,
-               font=\small},
-  flecha/.style={->, thick, #1!70!black, font=\scriptsize},
-  nodo/.style={font=\scriptsize, align=center}
-]
-
-% Nodos principales
-\node[caja=teal]   (esp)  at (0, 3.2) {ESP32\\Firmware + sensores};
-\node[caja=blue]   (sup)  at (6.5, 3.2) {Supabase\\API REST + Realtime};
-\node[caja=orange] (app)  at (3.25, 0) {App Android\\RMADG1};
-
-% Tablas dentro de Supabase
-\node[nodo, draw=blue!60, fill=blue!6, rounded corners, minimum width=3cm] (lect)
-  at (6.5, 4.35) {lecturas\_robot};
-\node[nodo, draw=blue!60, fill=blue!6, rounded corners, minimum width=3cm] (cmd)
-  at (6.5, 2.05) {comandos\_robot};
-
-% Flechas ESP32 -> Supabase -> App (telemetria)
-\draw[flecha=teal] (esp.east) -- node[nodo, above] {POST HTTPS \\ ~1.2 s} (lect.west);
-\draw[flecha=blue] (lect.south) -- node[nodo, right] {GET / Realtime \\ cada 1 s} (app.north east);
-
-% Flechas App -> Supabase -> ESP32 (comandos)
-\draw[flecha=orange] (app.north west) -- node[nodo, left] {POST insert \\ ini / alto} (cmd.south);
-\draw[flecha=teal] (cmd.west) -- node[nodo, below] {GET + PATCH \\ cada 1 s} (esp.south east);
-
-\end{tikzpicture}%
-}
-\caption{Flujo de información entre ESP32, Supabase y la aplicación móvil.}
-\label{fig:flujo}
-\end{figure}
+El intercambio detallado se presenta en el Apéndice A, Figura~\ref{fig:flujo}.
 
 \begin{figure}[H]
   \centering
@@ -521,5 +482,49 @@ investigación. A mi familia por su apoyo incondicional.
 \end{list}
 \end{sloppypar}
 }
+
+%% ============================================================================
+%% APENDICE A: DIAGRAMA DE FLUJO
+%% ============================================================================
+\appendix
+\section*{Apéndice A. Flujo de información entre los tres componentes}
+
+La Figura~\ref{fig:flujo} muestra cómo se reparte la información entre el
+ESP32, Supabase y la aplicación móvil. El ESP32 publica la telemetría en
+\texttt{lecturas\_robot} y consulta órdenes en \texttt{comandos\_robot};
+Supabase actúa como intermediario, y la aplicación inserta comandos y lee las
+lecturas.
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  >=Latex,
+  caja/.style={rectangle, rounded corners, draw=#1!70!black, fill=#1!12,
+               minimum width=3.4cm, minimum height=1.1cm, align=center,
+               font=\small},
+  flecha/.style={->, thick, #1!70!black, font=\scriptsize},
+  nodo/.style={font=\scriptsize, align=center}
+]
+
+\node[caja=teal]   (esp)  at (0, 3.2) {ESP32\\Firmware + sensores};
+\node[caja=blue]   (sup)  at (6.5, 3.2) {Supabase\\API REST + Realtime};
+\node[caja=orange] (app)  at (3.25, 0) {App Android\\RMADG1};
+
+\node[nodo, draw=blue!60, fill=blue!6, rounded corners, minimum width=3cm] (lect)
+  at (6.5, 4.35) {lecturas\_robot};
+\node[nodo, draw=blue!60, fill=blue!6, rounded corners, minimum width=3cm] (cmd)
+  at (6.5, 2.05) {comandos\_robot};
+
+\draw[flecha=teal] (esp.east) -- node[nodo, above] {POST HTTPS \\ $\sim$1.2 s} (lect.west);
+\draw[flecha=blue] (lect.south) -- node[nodo, right] {GET / Realtime \\ cada 1 s} (app.north east);
+\draw[flecha=orange] (app.north west) -- node[nodo, left] {POST insert \\ ini / alto} (cmd.south);
+\draw[flecha=teal] (cmd.west) -- node[nodo, below] {GET + PATCH \\ cada 1 s} (esp.south east);
+
+\end{tikzpicture}%
+}
+\caption{Flujo de información entre ESP32, Supabase y la aplicación móvil.}
+\label{fig:flujo}
+\end{figure}
 
 \end{document}
