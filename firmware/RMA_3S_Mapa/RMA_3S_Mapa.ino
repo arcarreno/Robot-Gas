@@ -1,14 +1,3 @@
-/* =========================================================
-   ROBOT AUTONOMO ESP32 - VERSION SIMPLE
-   ---------------------------------------------------------
-   Avanza con los motores. Si el frente mide menos de 50 cm:
-   para, gira 8 pasos de 45 grados midiendo el frente, y sale
-   por el rumbo mas despejado. Si hay gas, para y la app
-   parpadea. Comandos por USB y por Supabase.
-
-   Sin giroscopio, sin calibraciones, sin PID.
-   ========================================================= */
-
 #include <WiFi.h>
 #include <WiFiMulti.h>
 #include <WiFiClientSecure.h>
@@ -53,7 +42,7 @@ const float DIST_LIBRE     = 300.0f;
 // Velocidad estimada de avance para la odometria del mapa (cm/s a PWM 190).
 const float CM_POR_SEG = 25.0f;
 
-// Si al avanzar el robot gira en circulos en vez de ir recto, cambia UNO a -1.
+// Modificar si da circulos... nota para despues aunque por el momento funciona bien
 const int SENTIDO_IZQ = 1;
 const int SENTIDO_DER = 1;
 
@@ -174,7 +163,7 @@ void leerGas() {
 void atenderSerial();
 
 /* Gira grados en el sitio. Se detiene cuando el MPU marca el angulo,
-   no por tiempo fijo: ni se pasa ni se queda corto. */
+   no por tiempo fijo*/
 void girar(int grados) {
   if (abs(grados) < 5) return;
   float objetivo = abs(grados) * DEG_TO_RAD;
